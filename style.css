@@ -1,0 +1,283 @@
+/* --- Float animation for food items --- */
+@keyframes floatAnimation {
+  0% {
+    transform: translateY(0);
+  }
+  50% {
+    /* Moves the item 8px up */
+    transform: translateY(-8px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+/* --- Entrance animation: each dish slides in from its side with a slight spin.
+   Uses the standalone translate/rotate properties so it doesn't clash with
+   the float animation, which uses transform. --- */
+@keyframes dishIn {
+  from {
+    opacity: 0;
+    translate: var(--from-x) 0;
+    rotate: var(--from-rotate);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    rotate: 0deg;
+  }
+}
+
+body {
+  font-family: "Montserrat", sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  background-color: #ffffff; /* Or any color you want behind the card */
+}
+
+/* --- Main Menu Container --- */
+.menu-container {
+  /* --- RESPONSIVE SCALING --- */
+  width: 100%; /* Fill the screen */
+  max-width: 420px; /* But don't get bigger than 420px */
+  min-height: 100vh; /* Let aspect-ratio control height */
+  aspect-ratio: 400 / 850; /* CRITICAL: Maintains the exact shape */
+  max-height: 95vh; /* Failsafe for very short/wide screens */
+
+  /* --- RESPONSIVE FONT --- */
+  /* Scales text smoothly: min 14.4px, preferred 4.5vw, max 18px */
+  font-size: clamp(14.4px, 4.5vw, 18px);
+
+  position: relative; /* CRITICAL: Allows absolute positioning inside */
+  /* The arch background is 9:16. It is pinned full-width to the top (logo + arch),
+     and a second copy is pinned to the bottom so the straight arch columns
+     keep going on screens taller than 9:16 instead of cropping the sides. */
+  background:
+    url("public/bg.webp") top center / 100% auto no-repeat,
+    url("public/bg.webp") bottom center / 100% auto no-repeat;
+  background-color: #fdfcf8;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  overflow: hidden; /* CRITICAL: Clips the food images */
+}
+
+/* --- Food Items (Responsive Positions & Sizes in %) --- */
+.food-item {
+  position: absolute;
+  height: auto;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.15));
+  --enter-duration: 0.9s;
+  /* Entrance first, then the float starts once the dish has landed */
+  animation:
+    dishIn var(--enter-duration) cubic-bezier(0.22, 1.15, 0.36, 1) var(--enter-delay) both,
+    floatAnimation 3s ease-in-out calc(var(--enter-delay) + var(--enter-duration) + var(--float-delay)) infinite;
+}
+
+#food-left-1, #food-left-2, #food-left-3, #food-left-4 {
+  --from-x: -120%;
+  --from-rotate: -35deg;
+}
+
+#food-right-1, #food-right-2, #food-right-3, #food-right-4 {
+  --from-x: 120%;
+  --from-rotate: 35deg;
+}
+
+/* Hold the entrance until images have loaded (class is removed by the script in index.html) */
+.loading .food-item {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .food-item {
+    animation: none;
+  }
+}
+
+/* Left column */
+#food-left-1 {
+  top: 26.5%;
+  left: -6%;
+  width: 30%;
+  --enter-delay: 0.10s;
+  --float-delay: 0s;
+}
+
+#food-left-2 {
+  top: 49.5%;
+  left: -6%;
+  width: 31%;
+  --enter-delay: 0.34s;
+  --float-delay: 0.3s;
+}
+
+#food-left-3 {
+  top: 69.5%;
+  left: -10%;
+  width: 35%;
+  --enter-delay: 0.58s;
+  --float-delay: 0.1s;
+}
+
+#food-left-4 {
+  top: 89.5%;
+  left: -9%;
+  width: 33%;
+  --enter-delay: 0.82s;
+  --float-delay: 0.6s;
+}
+
+/* Right column */
+#food-right-1 {
+  top: 25.5%;
+  right: -6%;
+  width: 32%;
+  --enter-delay: 0.22s;
+  --float-delay: 0.5s;
+}
+
+#food-right-2 {
+  top: 48.5%;
+  right: -6%;
+  width: 30%;
+  --enter-delay: 0.46s;
+  --float-delay: 0.7s;
+}
+
+#food-right-3 {
+  top: 67.5%;
+  right: -12%;
+  width: 38%;
+  --enter-delay: 0.70s;
+  --float-delay: 0.2s;
+}
+
+#food-right-4 {
+  top: 90.5%;
+  right: -9%;
+  width: 32%;
+  --enter-delay: 0.94s;
+  --float-delay: 0.4s;
+}
+
+/* --- 3. Center Buttons (in % and em) --- */
+.menu-buttons {
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  width: 45%; /* 180px / 400px */
+  gap: 0.8em; /* 15px / 18px base font */
+}
+
+.menu-btn {
+  background-color: #718ba2; /* Matches the blue-gray of the shell background */
+  color: white;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1em; /* Scales with container font-size */
+  letter-spacing: 0.1em;
+  padding: 0.7em 1.1em; /* 12px & 20px / 18px base */
+  border-radius: 0.7em; /* ~12px at 18px base */
+  text-align: center;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+  transition: all 0.2s ease;
+}
+
+.menu-btn:hover {
+  background-color: #5d758b;
+  transform: translateY(-2px);
+}
+
+/* --- 4. Social Links (in % and em) --- */
+.social-links {
+  position: absolute;
+  top: 55%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  text-align: center;
+  color: #444;
+}
+
+.social-links p {
+  font-size: 0.83em; /* 15px / 18px */
+  font-weight: 700;
+  margin-bottom: 0.83em;
+}
+
+.social-item {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.55em; /* 10px / 18px */
+  margin-bottom: 0.44em; /* 8px / 18px */
+  color: #333;
+}
+
+.social-item a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  color: #333;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.social-item svg {
+  width: 1.11em; /* 20px / 18px */
+  height: 1.11em;
+  flex-shrink: 0;
+  color: #718ba2; /* Same blue-gray as the buttons */
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.social-item span {
+  font-size: 0.77em; /* 14px / 18px */
+  font-weight: 700;
+  border-bottom: 1.5px solid #718ba2;
+  padding-bottom: 1px;
+}
+
+.social-item a:hover {
+  color: #5d758b;
+}
+
+.social-item a:hover svg {
+  color: #5d758b;
+  transform: scale(1.1);
+}
+
+/* --- 5. Footer Text (in % and em) --- */
+.footer-text {
+  position: absolute;
+  bottom: 4.1%; /* 35px / 850px */
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  color: #333;
+  width: 100%;
+}
+
+.footer-text p {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.footer-title {
+  font-weight: 700;
+  font-size: 0.88em; /* 16px / 18px */
+  letter-spacing: 1px;
+}
+
+.footer-subtitle {
+  font-size: 0.72em; /* 13px / 18px */
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #555;
+}
